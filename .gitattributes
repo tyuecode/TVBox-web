@@ -1,0 +1,16 @@
+# 统一行尾，避免 Windows 检出后把源码改成 CRLF 造成无关 diff
+* text=auto eol=lf
+
+# 明确按二进制处理
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+
+# 避免 lock 文件被 diff 干扰
+package-lock.json -diff linguist-generated=true
