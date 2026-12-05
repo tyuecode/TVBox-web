@@ -1,6 +1,6 @@
-# Cloudflare Pages 响应头配置
-# 生效于构建产物 dist/ 部署后的站点根目录
-# 文档：https://developers.cloudflare.com/pages/configuration/headers/
+# Cloudflare 响应头配置（Workers 静态资源 / Pages 通用）
+# 必须位于构建产物目录内才生效：本文件在 public/，Vite 会复制到 dist/
+# 文档：https://developers.cloudflare.com/workers/static-assets/headers/
 
 /*
   X-Content-Type-Options: nosniff
