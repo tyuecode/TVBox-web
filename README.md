@@ -29,23 +29,41 @@ npm run build
 
 构建产物在 `dist/` 目录。已配置相对路径（`base: './'`）与 Hash 路由（`createWebHashHistory`），可整目录上传，无需服务器 rewrite 规则。
 
-### Cloudflare Pages（推荐）
+### Cloudflare Workers（Workers Builds，推荐）
 
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
+仓库已内置 `wrangler.jsonc`，其中 `assets.directory` 指向 `./dist`，并设置了 SPA 回退。
+
+1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Workers** → **Connect to Git**
 2. 选择仓库 `tyuecode/TVBox-web`，分支 `main`
-3. 构建配置（**关键，Vite 项目必须这样填**）：
+3. 构建配置（**关键**）：
 
    | 配置项 | 值 |
    |---|---|
-   | Framework preset | `Vue`（或 `None`） |
    | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Node version | `18` 或更高（可选，环境变量 `NODE_VERSION`） |
+   | **Deploy command** | `npx wrangler deploy`（保持默认，**不要填 `dist`**） |
 
-4. 点击 **Save and Deploy**，约 1 分钟构建完成，获得 `https://<项目名>.pages.dev`
-5. 之后每次 `git push` 会自动重新部署
+   > ⚠️ Workers 项目**没有**「Build output directory」字段。把 `dist` 填到 Deploy command 会导致
+   > `/bin/sh: dist: not found` 部署失败。静态资源目录由 `wrangler.jsonc` 的 `assets.directory` 指定。
 
-> 仓库根目录含 `_headers`，Cloudflare 会自动应用其中的缓存与安全响应头。
+4. 保存并部署。之后每次 `git push` 自动重新部署
+
+### Cloudflare Pages（备选）
+
+若使用 Pages 而非 Workers：
+
+| 配置项 | 值 |
+|---|---|
+| Framework preset | `Vue`（或 `None`） |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+
+> Pages 与 Workers 的字段不同：Pages 才有「Build output directory」。
+
+### 关于 `_headers`
+
+`_headers` 位于 `public/` 目录，Vite 构建时会原样复制到 `dist/`，Cloudflare 再从 `dist/` 读取并应用其中的缓存与安全响应头。
+
+> 注意：放在仓库根目录是**无效**的 —— Cloudflare 只认构建产物目录（即 `dist/`）里的 `_headers`。
 
 ### 其他平台
 
